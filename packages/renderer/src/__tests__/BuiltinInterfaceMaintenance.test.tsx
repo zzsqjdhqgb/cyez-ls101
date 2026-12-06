@@ -121,6 +121,9 @@ describe('BuiltinInterfaceMaintenanceCoordinator', () => {
     await expect(coordinator.resolve(updatePlan, 'delete' as never)).rejects.toThrow(
       'Invalid update choice'
     )
+    await expect(coordinator.resolve(invalidPlan, 'migrate')).rejects.toThrow(
+      'Invalid update choice'
+    )
     await expect(coordinator.resolve(removalPlan, 'migrate' as never)).rejects.toThrow(
       'Invalid removal choice'
     )
@@ -164,15 +167,18 @@ describe('BuiltinInterfaceMaintenanceDialog', () => {
     await waitFor(() => expect(resolve).toHaveBeenCalledWith(updatePlan, 'backup-old'))
   })
 
-  it('dismisses an invalid-contract update without offering migration', async () => {
+  it('dismisses or backs up an invalid-contract update without offering migration', async () => {
+    const resolve = vi.fn().mockResolvedValue(undefined)
     const dismiss = vi.fn()
-    const maintenance = maintenanceFor(invalidPlan, vi.fn(), dismiss)
+    const maintenance = maintenanceFor(invalidPlan, resolve, dismiss)
 
     render(<BuiltinInterfaceMaintenanceDialog maintenance={maintenance} />)
 
     expect(screen.getByRole('heading', { name: '内置题型无法自动更新' })).toBeInTheDocument()
     expect(screen.getByText('新版本更改了变量名称或类型，当前版本将继续保留。')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '迁移并更新' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '保留旧版并启用新版' }))
+    await waitFor(() => expect(resolve).toHaveBeenCalledWith(invalidPlan, 'backup-old'))
     fireEvent.click(screen.getByRole('button', { name: '知道了' }))
     expect(dismiss).toHaveBeenCalledWith(invalidPlan)
   })

@@ -51,7 +51,10 @@ export class BuiltinInterfaceMaintenanceCoordinator implements BuiltinInterfaceM
       }
       await this.application.applyRemoval(plan, choice)
     } else {
-      if (choice !== 'migrate' && choice !== 'backup-old') {
+      if (
+        (plan.kind === 'invalid-contract' && choice !== 'backup-old') ||
+        (choice !== 'migrate' && choice !== 'backup-old')
+      ) {
         throw new Error(`Invalid update choice for ${plan.builtinKey}`)
       }
       await this.application.apply(plan, choice)

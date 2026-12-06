@@ -115,7 +115,7 @@ describe('内置 Template 启动初始化', () => {
     expect(zhongkao).toMatchObject({
       templateId: ZHONGKAO_TEMPLATE_ID,
       version: 4,
-      releaseHash: 'sha256:9d8fb4258ffa973fa92bfa2f0f2893a1ea6b23301fc5adb4da160e08ccca8222',
+      releaseHash: 'sha256:c9424a4fda7cbfae842c2c8b39bd63af64cfef45450d4fa2500434852a2b1162',
       document: {
         content: {
           name: '上海中考口语标准题型',
@@ -124,7 +124,7 @@ describe('内置 Template 启动初始化', () => {
             {
               alias: 'data',
               interfaceId:
-                'sha256:3f6111f4212d6620a22f6fa098bc3dd6bc75b44f4e19ab3f0502c58f37626018',
+                'sha256:829f98b38375bf6680e34fa11cacdb740faf858600f4687ffa829549ce6b876f',
               acceptedVars: [
                 'phrase_1_display',
                 'phrase_1',

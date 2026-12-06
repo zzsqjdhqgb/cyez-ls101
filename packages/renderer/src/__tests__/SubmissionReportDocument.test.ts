@@ -111,6 +111,31 @@ describe('buildSubmissionReportDocument', () => {
 
     expect(html).toContain('data:application/octet-stream;base64,AQID')
   })
+
+  it('保留纯文本参考答案与对话中的单换行', () => {
+    const html = buildSubmissionReportDocument({
+      markdown: [
+        '### 参考答案',
+        '',
+        '1. 原句：How was your school trip yesterday?',
+        '基础款：It was great. I really enjoyed it.',
+        '升级款：It was fantastic! We visited the science museum.',
+        '',
+        '【基础款｜6 句｜69 词】',
+        "I'd like to talk about a healthy weekend.",
+        ''
+      ].join('\n'),
+      resources: {}
+    })
+
+    expect(html).toContain('<ol>')
+    expect(html).toContain(
+      '<li>原句：How was your school trip yesterday?<br>基础款：It was great. I really enjoyed it.<br>升级款：It was fantastic! We visited the science museum.</li>'
+    )
+    expect(html).toContain(
+      '【基础款｜6 句｜69 词】<br>I&#39;d like to talk about a healthy weekend.'
+    )
+  })
 })
 
 function record(overrides: Partial<SubmissionLibraryRecord>): SubmissionLibraryRecord {

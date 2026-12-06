@@ -8,11 +8,7 @@
         "content": {
           "name": "上海高考口语标准题型",
           "description": "",
-          "tags": [
-            "全卷",
-            "口语",
-            "高考"
-          ],
+          "tags": ["全卷", "口语", "高考"],
           "interfaces": [
             {
               "alias": "data",
@@ -3562,11 +3558,7 @@
         "content": {
           "name": "上海高考口语 - 朗读句子",
           "description": "",
-          "tags": [
-            "分块练习",
-            "口语",
-            "高考"
-          ],
+          "tags": ["分块练习", "口语", "高考"],
           "interfaces": [
             {
               "alias": "data",
@@ -4139,11 +4131,7 @@
         "content": {
           "name": "上海高考口语 - 朗读短文",
           "description": "",
-          "tags": [
-            "分块练习",
-            "口语",
-            "高考"
-          ],
+          "tags": ["分块练习", "口语", "高考"],
           "interfaces": [
             {
               "alias": "data",
@@ -4597,11 +4585,7 @@
         "content": {
           "name": "上海高考口语 - 情景提问",
           "description": "",
-          "tags": [
-            "分块练习",
-            "口语",
-            "高考"
-          ],
+          "tags": ["分块练习", "口语", "高考"],
           "interfaces": [
             {
               "alias": "data",
@@ -5243,11 +5227,7 @@
         "content": {
           "name": "上海高考口语 - 看图说话",
           "description": "",
-          "tags": [
-            "分块练习",
-            "口语",
-            "高考"
-          ],
+          "tags": ["分块练习", "口语", "高考"],
           "interfaces": [
             {
               "alias": "data",
@@ -6151,11 +6131,7 @@
         "content": {
           "name": "上海高考口语 - 快速应答",
           "description": "",
-          "tags": [
-            "分块练习",
-            "口语",
-            "高考"
-          ],
+          "tags": ["分块练习", "口语", "高考"],
           "interfaces": [
             {
               "alias": "data",
@@ -7073,11 +7049,7 @@
         "content": {
           "name": "上海高考口语 - 听短文回答",
           "description": "",
-          "tags": [
-            "分块练习",
-            "口语",
-            "高考"
-          ],
+          "tags": ["分块练习", "口语", "高考"],
           "interfaces": [
             {
               "alias": "data",
@@ -7986,11 +7958,7 @@
         "content": {
           "name": "上海高考英语听力标准题型",
           "description": "上海高考英语听力完整题型，包含十段短对话、两篇听力短文和一段长对话，共20道选择题。",
-          "tags": [
-            "全卷",
-            "听力",
-            "高考"
-          ],
+          "tags": ["全卷", "听力", "高考"],
           "interfaces": [
             {
               "alias": "data",
@@ -10502,10 +10470,7 @@
                   "type": "choice-group",
                   "shape": {
                     "kind": "range",
-                    "pageCounts": [
-                      5,
-                      5
-                    ]
+                    "pageCounts": [5, 5]
                   }
                 },
                 {
@@ -12612,10 +12577,7 @@
                   "type": "choice-group",
                   "shape": {
                     "kind": "range",
-                    "pageCounts": [
-                      3,
-                      3
-                    ]
+                    "pageCounts": [3, 3]
                   }
                 },
                 {
@@ -14011,9 +13973,7 @@
                   "type": "choice-group",
                   "shape": {
                     "kind": "range",
-                    "pageCounts": [
-                      4
-                    ]
+                    "pageCounts": [4]
                   }
                 },
                 {
@@ -14864,11 +14824,7 @@
         "content": {
           "name": "上海高考英语听力 - 短对话专项训练",
           "description": "上海高考英语听力分块练习。",
-          "tags": [
-            "分块练习",
-            "听力",
-            "高考"
-          ],
+          "tags": ["分块练习", "听力", "高考"],
           "interfaces": [
             {
               "alias": "data",
@@ -16455,10 +16411,7 @@
                   "type": "choice-group",
                   "shape": {
                     "kind": "range",
-                    "pageCounts": [
-                      5,
-                      5
-                    ]
+                    "pageCounts": [5, 5]
                   }
                 },
                 {
@@ -18186,11 +18139,7 @@
         "content": {
           "name": "上海高考英语听力 - 短文专项训练",
           "description": "上海高考英语听力分块练习。",
-          "tags": [
-            "分块练习",
-            "听力",
-            "高考"
-          ],
+          "tags": ["分块练习", "听力", "高考"],
           "interfaces": [
             {
               "alias": "data",
@@ -19428,10 +19377,7 @@
                   "type": "choice-group",
                   "shape": {
                     "kind": "range",
-                    "pageCounts": [
-                      3,
-                      3
-                    ]
+                    "pageCounts": [3, 3]
                   }
                 },
                 {
@@ -20832,11 +20778,7 @@
         "content": {
           "name": "上海高考英语听力 - 长对话专项训练",
           "description": "上海高考英语听力分块练习。",
-          "tags": [
-            "分块练习",
-            "听力",
-            "高考"
-          ],
+          "tags": ["分块练习", "听力", "高考"],
           "interfaces": [
             {
               "alias": "data",
@@ -21916,9 +21858,7 @@
                   "type": "choice-group",
                   "shape": {
                     "kind": "range",
-                    "pageCounts": [
-                      4
-                    ]
+                    "pageCounts": [4]
                   }
                 },
                 {
@@ -22764,20 +22704,16 @@
     {
       "templateId": "8e96c4b2-5f31-4a7d-9c68-2b4f0d7e1a53",
       "version": 4,
-      "releaseHash": "sha256:9d8fb4258ffa973fa92bfa2f0f2893a1ea6b23301fc5adb4da160e08ccca8222",
+      "releaseHash": "sha256:c9424a4fda7cbfae842c2c8b39bd63af64cfef45450d4fa2500434852a2b1162",
       "document": {
         "content": {
           "name": "上海中考口语标准题型",
           "description": "上海中考英语口语完整试卷，包含朗读词组、朗读句子、交际应答、复述和话题表达。",
-          "tags": [
-            "全卷",
-            "口语",
-            "中考"
-          ],
+          "tags": ["全卷", "口语", "中考"],
           "interfaces": [
             {
               "alias": "data",
-              "interfaceId": "sha256:3f6111f4212d6620a22f6fa098bc3dd6bc75b44f4e19ab3f0502c58f37626018",
+              "interfaceId": "sha256:829f98b38375bf6680e34fa11cacdb740faf858600f4687ffa829549ce6b876f",
               "acceptedVars": [
                 "phrase_1_display",
                 "phrase_1",
@@ -24503,6 +24439,7 @@
               ]
             },
             {
+              "id": "sha256:ceb8085bcea915258256bce188e47355705f0b4909904f1e0ad8e40798b43e2d",
               "name": "交际应答题组",
               "inputs": [
                 {
@@ -24871,8 +24808,7 @@
                   },
                   "attachments": []
                 }
-              ],
-              "id": "sha256:ceb8085bcea915258256bce188e47355705f0b4909904f1e0ad8e40798b43e2d"
+              ]
             },
             {
               "id": "sha256:59cfc7b1ff863a118db86e1a0fdb2930c493404ea9e0ecb26f85d897fad942cd",
@@ -25079,6 +25015,7 @@
               ]
             },
             {
+              "id": "sha256:8973ed214aaaf3c6385abaf356e328a437c3a2040e8fa0ae18075bc1a536f5f8",
               "name": "话题表达题组",
               "inputs": [
                 {
@@ -25249,8 +25186,7 @@
                     }
                   ]
                 }
-              ],
-              "id": "sha256:8973ed214aaaf3c6385abaf356e328a437c3a2040e8fa0ae18075bc1a536f5f8"
+              ]
             }
           ]
         },

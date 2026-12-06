@@ -4647,10 +4647,7 @@
                   "type": "choice-group",
                   "shape": {
                     "kind": "range",
-                    "pageCounts": [
-                      5,
-                      5
-                    ]
+                    "pageCounts": [5, 5]
                   }
                 },
                 {
@@ -6375,10 +6372,7 @@
                   "type": "choice-group",
                   "shape": {
                     "kind": "range",
-                    "pageCounts": [
-                      3,
-                      3
-                    ]
+                    "pageCounts": [3, 3]
                   }
                 },
                 {
@@ -7776,9 +7770,7 @@
                   "type": "choice-group",
                   "shape": {
                     "kind": "range",
-                    "pageCounts": [
-                      4
-                    ]
+                    "pageCounts": [4]
                   }
                 },
                 {

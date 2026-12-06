@@ -93,7 +93,19 @@ function MaintenanceSession({
 
         <footer className={styles.actions}>
           {invalid ? (
-            <Button onClick={() => maintenance.dismiss(plan)}>知道了</Button>
+            <>
+              <Button disabled={busy} onClick={() => maintenance.dismiss(plan)}>
+                知道了
+              </Button>
+              <Button
+                icon={Archive}
+                variant="primary"
+                disabled={busy}
+                onClick={() => void resolve('backup-old')}
+              >
+                保留旧版并启用新版
+              </Button>
+            </>
           ) : (
             <>
               <Button icon={Archive} disabled={busy} onClick={() => void resolve('backup-old')}>

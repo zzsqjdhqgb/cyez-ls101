@@ -22,6 +22,7 @@ export function renderSubmissionReportMarkup(
 ): string {
   const markup = marked.parse(markdown, {
     async: false,
+    breaks: true,
     gfm: true,
     renderer: new SafeReportRenderer()
   })

@@ -265,6 +265,36 @@ describe('Schema repository', () => {
     expect(await repository.listBuiltinSchemaIds()).toContain(bundled.schemaId)
   })
 
+  it('replaces a persisted bundled Schema when formal rubric data changes', async () => {
+    const manifest = JSON.parse(
+      await readFile('resources/builtin/schema-editor/.text/builtin-schemas.json', 'utf8')
+    ) as { schemas: unknown[] }
+    const bundled = parseSchemaDefinition(
+      manifest.schemas.find(
+        (item) => parseSchemaDefinition(item)?.data.name === '上海中考 - 交际应答'
+      )
+    )
+    if (!bundled) throw new Error('Bundled Zhongkao Schema fixture is invalid')
+
+    const outdated = {
+      ...bundled,
+      data: {
+        ...bundled.data,
+        rubricMarkdown: '旧版简短评分标准。'
+      }
+    }
+    expect(await verifySchemaDefinition(outdated)).toBe(true)
+    expect(validateSchemaDefinition(outdated).valid).toBe(true)
+
+    const store = new MemorySchemaStore()
+    await store.scope('published').scope(bundled.schemaId).writeText('schema.json', outdated)
+    const repository = new FileSchemaRepository(store)
+
+    await initializeBuiltinSchemas(repository, manifest)
+
+    expect(await repository.getSchema(bundled.schemaId)).toEqual(bundled)
+  })
+
   it('registers bundled schemas idempotently and keeps them immutable', async () => {
     const repository = new FileSchemaRepository(new MemorySchemaStore())
     const manifest = JSON.parse(

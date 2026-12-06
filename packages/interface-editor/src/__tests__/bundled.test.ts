@@ -135,16 +135,23 @@ describe('bundled Interface repository', () => {
     const entries = await repository.loadAll()
     const entry = entries.find(({ builtinKey }) => builtinKey === 'shanghai-zhongkao-speaking')
     expect(entry?.currentInterface).toMatchObject({
-      id: 'sha256:3f6111f4212d6620a22f6fa098bc3dd6bc75b44f4e19ab3f0502c58f37626018',
+      id: 'sha256:829f98b38375bf6680e34fa11cacdb740faf858600f4687ffa829549ce6b876f',
       name: '上海中考英语口语'
     })
     if (!entry) throw new Error('expected Shanghai Zhongkao speaking builtin')
+    await expect(
+      new DiskReadonlyStore('resources/builtin/interface-editor')
+        .scope('builtin')
+        .scope('shanghai-zhongkao-speaking')
+        .scope('versions')
+        .listScopes()
+    ).resolves.toEqual(['829f98b38375bf6680e34fa11cacdb740faf858600f4687ffa829549ce6b876f'])
     expect(entry.currentInterface.prompts.map(({ name }) => name)).toEqual([
       '基础出题要求',
       '上海中考英语听说分级命题 Skill'
     ])
     expect(entry.currentInterface.prompts[0].content).toContain('朗读词组')
-    expect(entry.currentInterface.prompts[0].content).toContain('听后复述')
+    expect(entry.currentInterface.prompts[0].content).toContain('复述')
     expect(entry.currentInterface.prompts[0].content).toContain('no text')
     expect(entry.currentInterface.prompts[1].content).toContain('上海中考英语听说分级命题 SKILL')
     expect(entry.currentInterface.prompts[1].content).toContain('quickresponse_reference')
@@ -158,6 +165,20 @@ describe('bundled Interface repository', () => {
       true
     )
     expect(dialogue?.example).not.toMatch(/\b(?:Boy|Girl):/)
+    const topicReference = leaves.find(({ leaf }) => leaf.varName === '4_reference')?.leaf
+    expect(topicReference?.example).toContain('\n\n【升级款｜')
+    const sampleBlocks = [
+      ...(topicReference?.example.matchAll(
+        /【(?:基础款|升级款)｜(\d+) 句｜(\d+) 词】\n([^\n]+)/g
+      ) ?? [])
+    ]
+    expect(sampleBlocks).toHaveLength(2)
+    for (const [, expectedSentences, expectedWords, sampleText] of sampleBlocks) {
+      expect(sampleText.split(/[.!?]+/).filter((part) => part.trim()).length).toBe(
+        Number(expectedSentences)
+      )
+      expect(sampleText.trim().split(/\s+/).length).toBe(Number(expectedWords))
+    }
     expect(
       leaves.filter(({ leaf }) => leaf.type === 'image').map(({ leaf }) => leaf.varName)
     ).toEqual(['3_picture', '4_picture'])
