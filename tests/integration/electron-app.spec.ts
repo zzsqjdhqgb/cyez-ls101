@@ -765,7 +765,7 @@ test('creates, edits and reloads a persisted template', async () => {
   await expect(
     page.getByRole('button', { name: '初中基础题型，版本 1', exact: true })
   ).toBeVisible()
-  await expect(page.getByRole('button', { name: '初中大题组，版本 1', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '初中大题组，版本 2', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: '添加话题表达题组' })).toBeVisible()
 
   const createLibrary = page.getByRole('button', { name: '新建本地函数库' })
@@ -887,7 +887,7 @@ test('opens and copies bundled Shanghai speaking templates', async () => {
   const zhongkaoRow = page
     .getByText('上海中考口语标准题型', { exact: true })
     .locator('xpath=ancestor::article')
-  await expect(zhongkaoRow.getByText('v3', { exact: true })).toBeVisible()
+  await expect(zhongkaoRow.getByText('v4', { exact: true })).toBeVisible()
   await expect(zhongkaoRow.getByText('中考', { exact: true })).toBeVisible()
 
   const builtinRow = page

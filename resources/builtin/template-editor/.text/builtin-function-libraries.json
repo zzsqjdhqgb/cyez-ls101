@@ -4647,7 +4647,10 @@
                   "type": "choice-group",
                   "shape": {
                     "kind": "range",
-                    "pageCounts": [5, 5]
+                    "pageCounts": [
+                      5,
+                      5
+                    ]
                   }
                 },
                 {
@@ -6372,7 +6375,10 @@
                   "type": "choice-group",
                   "shape": {
                     "kind": "range",
-                    "pageCounts": [3, 3]
+                    "pageCounts": [
+                      3,
+                      3
+                    ]
                   }
                 },
                 {
@@ -7770,7 +7776,9 @@
                   "type": "choice-group",
                   "shape": {
                     "kind": "range",
-                    "pageCounts": [4]
+                    "pageCounts": [
+                      4
+                    ]
                   }
                 },
                 {
@@ -10667,8 +10675,8 @@
     },
     {
       "libraryId": "builtin:shanghai-zhongkao-groups",
-      "version": 1,
-      "contentHash": "sha256:b0626d0a4ec26c1a1e92cb0fdc03c7b5993ae518018982c1bdfe64dc121af1b7",
+      "version": 2,
+      "contentHash": "sha256:d62846ddb74e43424aa9e2ed4b06d11bced09d7727b8dd7ca5fa0e9927035ec7",
       "content": {
         "name": "初中大题组",
         "functions": [
@@ -11246,6 +11254,10 @@
                 {
                   "name": "prompt5",
                   "type": "string"
+                },
+                {
+                  "name": "reference-answer",
+                  "type": "string"
                 }
               ],
               "body": {
@@ -11536,8 +11548,11 @@
                       "type": "string",
                       "parts": [
                         {
-                          "type": "literal",
-                          "value": "根据所听句子作出自然、完整且符合语境的应答。"
+                          "type": "variable",
+                          "ref": {
+                            "scope": "local",
+                            "name": "reference-answer"
+                          }
                         }
                       ]
                     }
@@ -11811,6 +11826,10 @@
                 {
                   "name": "picture-inst",
                   "type": "string"
+                },
+                {
+                  "name": "reference-answer",
+                  "type": "string"
                 }
               ],
               "body": {
@@ -11930,19 +11949,11 @@
                       "type": "string",
                       "parts": [
                         {
-                          "type": "literal",
-                          "value": "围绕话题“"
-                        },
-                        {
                           "type": "variable",
                           "ref": {
                             "scope": "local",
-                            "name": "topic"
+                            "name": "reference-answer"
                           }
-                        },
-                        {
-                          "type": "literal",
-                          "value": "”完成不少于五句话的连贯表达。"
                         }
                       ]
                     }

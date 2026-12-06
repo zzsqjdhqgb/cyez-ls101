@@ -71,11 +71,13 @@ const EXPECTED_ZHONGKAO_SPEAKING_VAR_NAMES = [
   'quickresponse_3',
   'quickresponse_4',
   'quickresponse_5',
+  'quickresponse_reference',
   '3_dialogue_topic',
   '3_dialogue',
   '3_picture',
   '4_topic',
-  '4_picture'
+  '4_picture',
+  '4_reference'
 ]
 
 const EXPECTED_GAOKAO_LISTENING_VAR_NAMES = [
@@ -133,13 +135,20 @@ describe('bundled Interface repository', () => {
     const entries = await repository.loadAll()
     const entry = entries.find(({ builtinKey }) => builtinKey === 'shanghai-zhongkao-speaking')
     expect(entry?.currentInterface).toMatchObject({
-      id: 'sha256:7cf4602e4dfd1557f0d93a70b8f80152709230bc3484efc680b4e231cd6db0f6',
+      id: 'sha256:3f6111f4212d6620a22f6fa098bc3dd6bc75b44f4e19ab3f0502c58f37626018',
       name: '上海中考英语口语'
     })
     if (!entry) throw new Error('expected Shanghai Zhongkao speaking builtin')
+    expect(entry.currentInterface.prompts.map(({ name }) => name)).toEqual([
+      '基础出题要求',
+      '上海中考英语听说分级命题 Skill'
+    ])
     expect(entry.currentInterface.prompts[0].content).toContain('朗读词组')
     expect(entry.currentInterface.prompts[0].content).toContain('听后复述')
     expect(entry.currentInterface.prompts[0].content).toContain('no text')
+    expect(entry.currentInterface.prompts[1].content).toContain('上海中考英语听说分级命题 SKILL')
+    expect(entry.currentInterface.prompts[1].content).toContain('quickresponse_reference')
+    expect(entry.currentInterface.prompts[1].content).toContain('4_reference')
 
     const leaves = flattenFields(entry.currentInterface.fields)
     expectVarNames(leaves, EXPECTED_ZHONGKAO_SPEAKING_VAR_NAMES)
