@@ -526,8 +526,8 @@ describe('内置函数库启动初始化', () => {
     )
     expect(zhongkaoGroups).toMatchObject({
       libraryId: 'builtin:shanghai-zhongkao-groups',
-      version: 1,
-      contentHash: 'sha256:b0626d0a4ec26c1a1e92cb0fdc03c7b5993ae518018982c1bdfe64dc121af1b7',
+      version: 2,
+      contentHash: 'sha256:d62846ddb74e43424aa9e2ed4b06d11bced09d7727b8dd7ca5fa0e9927035ec7',
       content: { name: '初中大题组' }
     })
     const zhongkaoGroupDetails = zhongkaoGroups?.content.functions.filter(
