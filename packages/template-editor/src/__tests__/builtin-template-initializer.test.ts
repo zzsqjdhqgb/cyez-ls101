@@ -114,8 +114,8 @@ describe('内置 Template 启动初始化', () => {
     const zhongkao = await repository.getActiveBuiltinTemplate(ZHONGKAO_TEMPLATE_ID)
     expect(zhongkao).toMatchObject({
       templateId: ZHONGKAO_TEMPLATE_ID,
-      version: 3,
-      releaseHash: 'sha256:da5991caccb100f3d277147fc10e88af234307e268bf115e2268e25c60efe106',
+      version: 4,
+      releaseHash: 'sha256:c9424a4fda7cbfae842c2c8b39bd63af64cfef45450d4fa2500434852a2b1162',
       document: {
         content: {
           name: '上海中考口语标准题型',
@@ -124,7 +124,7 @@ describe('内置 Template 启动初始化', () => {
             {
               alias: 'data',
               interfaceId:
-                'sha256:7cf4602e4dfd1557f0d93a70b8f80152709230bc3484efc680b4e231cd6db0f6',
+                'sha256:829f98b38375bf6680e34fa11cacdb740faf858600f4687ffa829549ce6b876f',
               acceptedVars: [
                 'phrase_1_display',
                 'phrase_1',
@@ -137,13 +137,15 @@ describe('内置 Template 启动初始化', () => {
                 'quickresponse_3',
                 'quickresponse_4',
                 'quickresponse_5',
+                'quickresponse_reference',
                 '3_dialogue_topic',
                 '3_dialogue',
                 '3_picture.inst',
                 '3_picture.img',
                 '4_topic',
                 '4_picture.inst',
-                '4_picture.img'
+                '4_picture.img',
+                '4_reference'
               ]
             }
           ],

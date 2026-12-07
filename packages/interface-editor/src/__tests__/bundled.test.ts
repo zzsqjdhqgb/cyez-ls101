@@ -71,11 +71,13 @@ const EXPECTED_ZHONGKAO_SPEAKING_VAR_NAMES = [
   'quickresponse_3',
   'quickresponse_4',
   'quickresponse_5',
+  'quickresponse_reference',
   '3_dialogue_topic',
   '3_dialogue',
   '3_picture',
   '4_topic',
-  '4_picture'
+  '4_picture',
+  '4_reference'
 ]
 
 const EXPECTED_GAOKAO_LISTENING_VAR_NAMES = [
@@ -133,13 +135,27 @@ describe('bundled Interface repository', () => {
     const entries = await repository.loadAll()
     const entry = entries.find(({ builtinKey }) => builtinKey === 'shanghai-zhongkao-speaking')
     expect(entry?.currentInterface).toMatchObject({
-      id: 'sha256:7cf4602e4dfd1557f0d93a70b8f80152709230bc3484efc680b4e231cd6db0f6',
+      id: 'sha256:829f98b38375bf6680e34fa11cacdb740faf858600f4687ffa829549ce6b876f',
       name: '上海中考英语口语'
     })
     if (!entry) throw new Error('expected Shanghai Zhongkao speaking builtin')
+    await expect(
+      new DiskReadonlyStore('resources/builtin/interface-editor')
+        .scope('builtin')
+        .scope('shanghai-zhongkao-speaking')
+        .scope('versions')
+        .listScopes()
+    ).resolves.toEqual(['829f98b38375bf6680e34fa11cacdb740faf858600f4687ffa829549ce6b876f'])
+    expect(entry.currentInterface.prompts.map(({ name }) => name)).toEqual([
+      '基础出题要求',
+      '上海中考英语听说分级命题 Skill'
+    ])
     expect(entry.currentInterface.prompts[0].content).toContain('朗读词组')
-    expect(entry.currentInterface.prompts[0].content).toContain('听后复述')
+    expect(entry.currentInterface.prompts[0].content).toContain('复述')
     expect(entry.currentInterface.prompts[0].content).toContain('no text')
+    expect(entry.currentInterface.prompts[1].content).toContain('上海中考英语听说分级命题 SKILL')
+    expect(entry.currentInterface.prompts[1].content).toContain('quickresponse_reference')
+    expect(entry.currentInterface.prompts[1].content).toContain('4_reference')
 
     const leaves = flattenFields(entry.currentInterface.fields)
     expectVarNames(leaves, EXPECTED_ZHONGKAO_SPEAKING_VAR_NAMES)
@@ -149,6 +165,20 @@ describe('bundled Interface repository', () => {
       true
     )
     expect(dialogue?.example).not.toMatch(/\b(?:Boy|Girl):/)
+    const topicReference = leaves.find(({ leaf }) => leaf.varName === '4_reference')?.leaf
+    expect(topicReference?.example).toContain('\n\n【升级款｜')
+    const sampleBlocks = [
+      ...(topicReference?.example.matchAll(
+        /【(?:基础款|升级款)｜(\d+) 句｜(\d+) 词】\n([^\n]+)/g
+      ) ?? [])
+    ]
+    expect(sampleBlocks).toHaveLength(2)
+    for (const [, expectedSentences, expectedWords, sampleText] of sampleBlocks) {
+      expect(sampleText.split(/[.!?]+/).filter((part) => part.trim()).length).toBe(
+        Number(expectedSentences)
+      )
+      expect(sampleText.trim().split(/\s+/).length).toBe(Number(expectedWords))
+    }
     expect(
       leaves.filter(({ leaf }) => leaf.type === 'image').map(({ leaf }) => leaf.varName)
     ).toEqual(['3_picture', '4_picture'])

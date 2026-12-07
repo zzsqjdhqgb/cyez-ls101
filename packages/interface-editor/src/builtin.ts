@@ -71,7 +71,7 @@ export async function applyBuiltinUpdate(
   plan: BuiltinUpdatePlan,
   choice?: ManualBuiltinUpdateChoice
 ): Promise<BuiltinUpdateResult> {
-  if (plan.kind === 'invalid-contract') {
+  if (plan.kind === 'invalid-contract' && choice !== 'backup-old') {
     throw new Error(`Builtin ${plan.builtinKey} changes its variable contract`)
   }
   if (plan.kind === 'manual' && !choice) {
@@ -101,7 +101,7 @@ export async function applyBuiltinUpdate(
     }
   }
 
-  if (plan.kind === 'manual' && choice === 'backup-old') {
+  if ((plan.kind === 'manual' || plan.kind === 'invalid-contract') && choice === 'backup-old') {
     await repository.setBuiltinCurrent(plan.builtinKey, plan.next.id)
     try {
       await repository.backupBuiltinInterface(plan.builtinKey, plan.previous.id)
@@ -110,7 +110,7 @@ export async function applyBuiltinUpdate(
       throw error
     }
     return {
-      kind: 'manual',
+      kind: plan.kind,
       previousInterfaceId: plan.previous.id,
       currentInterfaceId: plan.next.id,
       migratedInstanceIds: [],

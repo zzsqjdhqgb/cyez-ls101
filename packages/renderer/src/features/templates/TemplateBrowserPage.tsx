@@ -24,6 +24,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { IconButton } from '../../components/ui/IconButton'
 import { Page, PageHeader } from '../../components/ui/Page'
 import { toast } from '../../components/ui/toast'
+import { INTERFACE_BUILTINS_CHANGED_EVENT } from '../interfaces/BuiltinInterfaceMaintenance'
 import { useTemplateApplication } from './TemplateApplicationContext'
 import { exportTemplateDocumentFile, readTemplateDocumentFile } from './TemplateDocumentFiles'
 import styles from './TemplateBrowserPage.module.css'
@@ -67,25 +68,35 @@ export function TemplateBrowserPage(): JSX.Element {
 
   useEffect(() => {
     let active = true
-    void Promise.all([
-      application.browser.listTemplates(),
-      application.browser.listBuiltinTemplates(),
-      application.browser.listFunctionLibraries()
-    ])
-      .then(([templateItems, builtinItems, libraryItems]) => {
-        if (!active) return
-        setTemplates(templateItems)
-        setBuiltinTemplates(builtinItems)
-        setFunctionLibraries(libraryItems)
-      })
-      .catch((reason: unknown) => {
-        if (active) setError(templateErrorMessage(reason))
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
+    let requestId = 0
+
+    const load = (): void => {
+      const currentRequest = ++requestId
+      setError(null)
+      void Promise.all([
+        application.browser.listTemplates(),
+        application.browser.listBuiltinTemplates(),
+        application.browser.listFunctionLibraries()
+      ])
+        .then(([templateItems, builtinItems, libraryItems]) => {
+          if (!active || currentRequest !== requestId) return
+          setTemplates(templateItems)
+          setBuiltinTemplates(builtinItems)
+          setFunctionLibraries(libraryItems)
+        })
+        .catch((reason: unknown) => {
+          if (active && currentRequest === requestId) setError(templateErrorMessage(reason))
+        })
+        .finally(() => {
+          if (active && currentRequest === requestId) setLoading(false)
+        })
+    }
+
+    load()
+    window.addEventListener(INTERFACE_BUILTINS_CHANGED_EVENT, load)
     return () => {
       active = false
+      window.removeEventListener(INTERFACE_BUILTINS_CHANGED_EVENT, load)
     }
   }, [application])
 

@@ -22703,8 +22703,8 @@
     },
     {
       "templateId": "8e96c4b2-5f31-4a7d-9c68-2b4f0d7e1a53",
-      "version": 3,
-      "releaseHash": "sha256:da5991caccb100f3d277147fc10e88af234307e268bf115e2268e25c60efe106",
+      "version": 4,
+      "releaseHash": "sha256:c9424a4fda7cbfae842c2c8b39bd63af64cfef45450d4fa2500434852a2b1162",
       "document": {
         "content": {
           "name": "上海中考口语标准题型",
@@ -22713,7 +22713,7 @@
           "interfaces": [
             {
               "alias": "data",
-              "interfaceId": "sha256:7cf4602e4dfd1557f0d93a70b8f80152709230bc3484efc680b4e231cd6db0f6",
+              "interfaceId": "sha256:829f98b38375bf6680e34fa11cacdb740faf858600f4687ffa829549ce6b876f",
               "acceptedVars": [
                 "phrase_1_display",
                 "phrase_1",
@@ -22726,13 +22726,15 @@
                 "quickresponse_3",
                 "quickresponse_4",
                 "quickresponse_5",
+                "quickresponse_reference",
                 "3_dialogue_topic",
                 "3_dialogue",
                 "3_picture.inst",
                 "3_picture.img",
                 "4_topic",
                 "4_picture.inst",
-                "4_picture.img"
+                "4_picture.img",
+                "4_reference"
               ]
             }
           ],
@@ -22841,7 +22843,7 @@
                 "id": "quick-response-group",
                 "name": "交际应答题组",
                 "type": "function",
-                "functionRef": "sha256:b62ea2072486544c6817355476c53f3e666d59cd6cbe99e897edbf54625d8f4d",
+                "functionRef": "sha256:ceb8085bcea915258256bce188e47355705f0b4909904f1e0ad8e40798b43e2d",
                 "inputs": {
                   "prompt1": {
                     "type": "string",
@@ -22904,6 +22906,19 @@
                           "scope": "interface",
                           "alias": "data",
                           "varName": "quickresponse_5"
+                        }
+                      }
+                    ]
+                  },
+                  "reference-answer": {
+                    "type": "string",
+                    "parts": [
+                      {
+                        "type": "variable",
+                        "ref": {
+                          "scope": "interface",
+                          "alias": "data",
+                          "varName": "quickresponse_reference"
                         }
                       }
                     ]
@@ -22972,7 +22987,7 @@
                 "id": "topic-speaking-group",
                 "name": "话题表达题组",
                 "type": "function",
-                "functionRef": "sha256:01dccbb77e7ac0ad4e4524ca018bf417b8a0497a9b9a40a5e7e5442b196f7917",
+                "functionRef": "sha256:8973ed214aaaf3c6385abaf356e328a437c3a2040e8fa0ae18075bc1a536f5f8",
                 "inputs": {
                   "topic": {
                     "type": "string",
@@ -23005,6 +23020,19 @@
                           "scope": "interface",
                           "alias": "data",
                           "varName": "4_picture.inst"
+                        }
+                      }
+                    ]
+                  },
+                  "reference-answer": {
+                    "type": "string",
+                    "parts": [
+                      {
+                        "type": "variable",
+                        "ref": {
+                          "scope": "interface",
+                          "alias": "data",
+                          "varName": "4_reference"
                         }
                       }
                     ]
@@ -24411,7 +24439,7 @@
               ]
             },
             {
-              "id": "sha256:b62ea2072486544c6817355476c53f3e666d59cd6cbe99e897edbf54625d8f4d",
+              "id": "sha256:ceb8085bcea915258256bce188e47355705f0b4909904f1e0ad8e40798b43e2d",
               "name": "交际应答题组",
               "inputs": [
                 {
@@ -24432,6 +24460,10 @@
                 },
                 {
                   "name": "prompt5",
+                  "type": "string"
+                },
+                {
+                  "name": "reference-answer",
                   "type": "string"
                 }
               ],
@@ -24723,8 +24755,11 @@
                       "type": "string",
                       "parts": [
                         {
-                          "type": "literal",
-                          "value": "根据所听句子作出自然、完整且符合语境的应答。"
+                          "type": "variable",
+                          "ref": {
+                            "scope": "local",
+                            "name": "reference-answer"
+                          }
                         }
                       ]
                     }
@@ -24980,7 +25015,7 @@
               ]
             },
             {
-              "id": "sha256:01dccbb77e7ac0ad4e4524ca018bf417b8a0497a9b9a40a5e7e5442b196f7917",
+              "id": "sha256:8973ed214aaaf3c6385abaf356e328a437c3a2040e8fa0ae18075bc1a536f5f8",
               "name": "话题表达题组",
               "inputs": [
                 {
@@ -24993,6 +25028,10 @@
                 },
                 {
                   "name": "picture-inst",
+                  "type": "string"
+                },
+                {
+                  "name": "reference-answer",
                   "type": "string"
                 }
               ],
@@ -25113,19 +25152,11 @@
                       "type": "string",
                       "parts": [
                         {
-                          "type": "literal",
-                          "value": "围绕话题“"
-                        },
-                        {
                           "type": "variable",
                           "ref": {
                             "scope": "local",
-                            "name": "topic"
+                            "name": "reference-answer"
                           }
-                        },
-                        {
-                          "type": "literal",
-                          "value": "”完成不少于五句话的连贯表达。"
                         }
                       ]
                     }

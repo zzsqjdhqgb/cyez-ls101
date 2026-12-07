@@ -1,5 +1,6 @@
 import type { SchemaData, SchemaDefinition, SchemaDraftLibraryDocument } from '@ls101/core-types'
 import {
+  canonicalizeSchemaDefinition,
   createDirectSchemaDefinition,
   createSchemaDefinition,
   deriveSchemaStructureHash,
@@ -217,7 +218,10 @@ export class FileSchemaRepository implements SchemaRepository {
       current.schemaId === definition.schemaId &&
       validateSchemaDefinition(current).valid &&
       (await verifySchemaDefinition(current))
-    if (!currentIsValid || current.structureHash !== definition.structureHash) {
+    if (
+      !currentIsValid ||
+      canonicalizeSchemaDefinition(current) !== canonicalizeSchemaDefinition(definition)
+    ) {
       const replacement = structuredClone(definition)
       if (await scope.compareAndSwapText(SCHEMA_FILE, storedValue, replacement)) {
         this.builtinSchemaIds.add(definition.schemaId)

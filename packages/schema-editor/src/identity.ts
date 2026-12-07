@@ -136,6 +136,27 @@ export function canonicalizeSchemaStructure(structure: SchemaStructure): string 
   })
 }
 
+/** Serialize a complete Schema definition into a deterministic form for equality checks. */
+export function canonicalizeSchemaDefinition(definition: SchemaDefinition): string {
+  return JSON.stringify({
+    formatVersion: definition.formatVersion,
+    schemaId: definition.schemaId,
+    sourceDraftId: definition.sourceDraftId,
+    structureHash: definition.structureHash,
+    revision: definition.revision,
+    structure: canonicalizeSchemaStructure(definition.structure),
+    data: {
+      name: normalizeText(definition.data.name),
+      description: normalizeText(definition.data.description),
+      maxScore: definition.data.maxScore,
+      answerDescriptions: normalizeStringRecord(definition.data.answerDescriptions),
+      inputDescriptions: normalizeStringRecord(definition.data.inputDescriptions),
+      rubricMarkdown: normalizeText(definition.data.rubricMarkdown),
+      extraPromptMarkdown: normalizeText(definition.data.extraPromptMarkdown ?? '')
+    }
+  })
+}
+
 export async function deriveSchemaStructureHash(structure: SchemaStructure): Promise<string> {
   const bytes = new TextEncoder().encode(canonicalizeSchemaStructure(structure))
   const digest = await crypto.subtle.digest('SHA-256', bytes)
@@ -157,4 +178,12 @@ export async function verifySchemaDefinition(definition: SchemaDefinition): Prom
 
 function normalizeText(value: string): string {
   return value.replace(/\r\n?/g, '\n').normalize('NFC')
+}
+
+function normalizeStringRecord(
+  record: Readonly<Record<string, string>>
+): ReadonlyArray<readonly [string, string]> {
+  return Object.entries(record)
+    .map(([key, value]) => [normalizeText(key), normalizeText(value)] as const)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
 }

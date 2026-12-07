@@ -9,6 +9,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { IconButton } from '../../components/ui/IconButton'
 import { Page, PageHeader } from '../../components/ui/Page'
 import { toast } from '../../components/ui/toast'
+import { INTERFACE_BUILTINS_CHANGED_EVENT } from './BuiltinInterfaceMaintenance'
 import { useInterfaceApplication } from './InterfaceApplicationContext'
 import { errorMessage } from './interfaceUi'
 import shared from './InterfaceShared.module.css'
@@ -59,8 +60,8 @@ export function InterfaceListPage(): JSX.Element {
     const reload = (): void => {
       void reloadPublished()
     }
-    window.addEventListener('interface-builtins-changed', reload)
-    return () => window.removeEventListener('interface-builtins-changed', reload)
+    window.addEventListener(INTERFACE_BUILTINS_CHANGED_EVENT, reload)
+    return () => window.removeEventListener(INTERFACE_BUILTINS_CHANGED_EVENT, reload)
   }, [reloadPublished])
 
   const switchView = (next: InterfaceLibraryView): void => {

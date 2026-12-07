@@ -528,10 +528,32 @@ describe('内置 Interface 更新', () => {
     await expect(
       applyBuiltinUpdate(repository, { async replaceInterfaceReferences() {} }, plan)
     ).rejects.toThrow('changes its variable contract')
+    await expect(
+      applyBuiltinUpdate(repository, { async replaceInterfaceReferences() {} }, plan, 'migrate')
+    ).rejects.toThrow('changes its variable contract')
     expect(await repository.getBuiltin('speaking')).toEqual({
       builtinKey: 'speaking',
       currentInterfaceId: oldDef.id
     })
+
+    const backedUp = await applyBuiltinUpdate(
+      repository,
+      { async replaceInterfaceReferences() {} },
+      plan,
+      'backup-old'
+    )
+    expect(backedUp).toEqual({
+      kind: 'invalid-contract',
+      previousInterfaceId: oldDef.id,
+      currentInterfaceId: changedContract.id,
+      migratedInstanceIds: [],
+      backedUpPrevious: true
+    })
+    expect(await repository.getBuiltin('speaking')).toEqual({
+      builtinKey: 'speaking',
+      currentInterfaceId: changedContract.id
+    })
+    expect(await repository.listPublishedInterfaceIds()).toContain(oldDef.id)
   })
 
   it('结构变化选择迁移时保留实例 UUID并删除旧版', async () => {

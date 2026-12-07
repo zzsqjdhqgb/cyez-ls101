@@ -312,6 +312,20 @@ describe('builtin content contract', () => {
       expect(compiled.examPackage.submissionTemplate.schemaUses.length).toBeGreaterThan(0)
       if (summary.templateId === ZHONGKAO_TEMPLATE_ID) {
         expect(compiled.examPackage.submissionTemplate.schemaUses).toHaveLength(5)
+        const located = locatedByInstance.get(bindings[0]?.instanceId ?? '')
+        if (!located) throw new Error(`Missing Interface instance for ${summary.name}`)
+        const quickResponseUse = compiled.examPackage.submissionTemplate.schemaUses.find(
+          (use) => use.schema.data.name === '上海中考 - 交际应答'
+        )
+        const topicSpeakingUse = compiled.examPackage.submissionTemplate.schemaUses.find(
+          (use) => use.schema.data.name === '上海中考 - 话题表达'
+        )
+        expect(
+          quickResponseUse?.inputs.find((input) => input.inputId === 'reference-answer')?.value
+        ).toBe(located.instance.values['quickresponse_reference'])
+        expect(
+          topicSpeakingUse?.inputs.find((input) => input.inputId === 'reference-answer')?.value
+        ).toBe(located.instance.values['4_reference'])
       }
       if (summary.name.startsWith('上海高考英语听力')) {
         const acceptedVars = release.document.content.interfaces.flatMap(

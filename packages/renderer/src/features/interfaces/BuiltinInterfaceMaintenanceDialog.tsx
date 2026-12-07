@@ -80,7 +80,9 @@ function MaintenanceSession({
               处引用。
             </p>
           ) : invalid ? (
-            <p>新版本更改了变量名称或类型，当前版本将继续保留。</p>
+            <p>
+              新版本更改了变量名称或类型，无法迁移现有题组。可以把旧版本保留为用户题型并启用新版，或暂不更新（依赖新版的内置模板将暂不可用）。
+            </p>
           ) : (
             <p>新版本调整了字段结构。可以迁移现有题组，或把旧版本保留为用户题型。</p>
           )}
@@ -93,7 +95,19 @@ function MaintenanceSession({
 
         <footer className={styles.actions}>
           {invalid ? (
-            <Button onClick={() => maintenance.dismiss(plan)}>知道了</Button>
+            <>
+              <Button disabled={busy} onClick={() => maintenance.dismiss(plan)}>
+                知道了
+              </Button>
+              <Button
+                icon={Archive}
+                variant="primary"
+                disabled={busy}
+                onClick={() => void resolve('backup-old')}
+              >
+                保留旧版并启用新版
+              </Button>
+            </>
           ) : (
             <>
               <Button icon={Archive} disabled={busy} onClick={() => void resolve('backup-old')}>

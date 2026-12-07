@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useExamLibrary } from '../features/exams/ExamLibraryContext'
+import { INTERFACE_BUILTINS_CHANGED_EVENT } from '../features/interfaces/BuiltinInterfaceMaintenance'
 import { useInterfaceApplication } from '../features/interfaces/InterfaceApplicationContext'
 import { useSchemaRepository } from '../features/schemas/SchemaApplicationContext'
 import { useSubmissionLibrary } from '../features/submissions/SubmissionLibraryContext'
@@ -95,80 +96,90 @@ export function WorkbenchPage(): JSX.Element {
 
   useEffect(() => {
     let active = true
+    let requestId = 0
 
-    void Promise.all([
-      exams.listRecords(),
-      submissions.listEntries(),
-      interfaces.browser.listPublished(),
-      interfaces.browser.listDrafts(),
-      templates.browser.listTemplates(),
-      schemas.listSchemaIds()
-    ])
-      .then(
-        ([
-          examRecords,
-          submissionEntries,
-          publishedInterfaces,
-          interfaceDrafts,
-          templateItems,
-          schemaIds
-        ]) => {
-          if (!active) return
+    const load = (): void => {
+      const currentRequest = ++requestId
+      setUnavailable(false)
 
-          const recentExams: RecentWorkItem[] = examRecords.slice(0, 2).map((record) => ({
-            id: `exam:${record.packageId}`,
-            title: record.title,
-            detail: `${record.pageCount} 个页面 · ${record.resourceCount} 个资源`,
-            status: '可运行',
-            path: '/exams',
-            icon: ClipboardCheck
-          }))
-          const recentSubmissions: RecentWorkItem[] = submissionEntries
-            .slice(0, 2)
-            .map((entry) => ({
-              id: `submission:${entry.record.submissionId}`,
-              title: `${entry.record.candidateName} · ${entry.record.examTitle}`,
-              detail: `${entry.record.schemaUseCount} 个评分单元`,
-              status: entry.settlement
-                ? '已结算'
-                : entry.grading?.status === 'ready'
-                  ? '可结算'
-                  : '待评分',
-              path: entry.settlement
-                ? `/submissions?view=settled&batchId=${encodeURIComponent(entry.settlement.batchId)}`
-                : `/submissions/grading?submissionId=${encodeURIComponent(entry.record.submissionId)}`,
-              icon: Inbox
+      void Promise.all([
+        exams.listRecords(),
+        submissions.listEntries(),
+        interfaces.browser.listPublished(),
+        interfaces.browser.listDrafts(),
+        templates.browser.listTemplates(),
+        schemas.listSchemaIds()
+      ])
+        .then(
+          ([
+            examRecords,
+            submissionEntries,
+            publishedInterfaces,
+            interfaceDrafts,
+            templateItems,
+            schemaIds
+          ]) => {
+            if (!active || currentRequest !== requestId) return
+
+            const recentExams: RecentWorkItem[] = examRecords.slice(0, 2).map((record) => ({
+              id: `exam:${record.packageId}`,
+              title: record.title,
+              detail: `${record.pageCount} 个页面 · ${record.resourceCount} 个资源`,
+              status: '可运行',
+              path: '/exams',
+              icon: ClipboardCheck
             }))
-          const recentTemplates: RecentWorkItem[] = templateItems.slice(0, 3).map((item) => ({
-            id: `template:${item.templateId}`,
-            title: item.name || '未命名试卷模板',
-            detail: item.description || '暂无描述',
-            status: '模板',
-            path: `/templates/${encodeURIComponent(item.templateId)}`,
-            icon: LayoutTemplate
-          }))
+            const recentSubmissions: RecentWorkItem[] = submissionEntries
+              .slice(0, 2)
+              .map((entry) => ({
+                id: `submission:${entry.record.submissionId}`,
+                title: `${entry.record.candidateName} · ${entry.record.examTitle}`,
+                detail: `${entry.record.schemaUseCount} 个评分单元`,
+                status: entry.settlement
+                  ? '已结算'
+                  : entry.grading?.status === 'ready'
+                    ? '可结算'
+                    : '待评分',
+                path: entry.settlement
+                  ? `/submissions?view=settled&batchId=${encodeURIComponent(entry.settlement.batchId)}`
+                  : `/submissions/grading?submissionId=${encodeURIComponent(entry.record.submissionId)}`,
+                icon: Inbox
+              }))
+            const recentTemplates: RecentWorkItem[] = templateItems.slice(0, 3).map((item) => ({
+              id: `template:${item.templateId}`,
+              title: item.name || '未命名试卷模板',
+              detail: item.description || '暂无描述',
+              status: '模板',
+              path: `/templates/${encodeURIComponent(item.templateId)}`,
+              icon: LayoutTemplate
+            }))
 
-          setSnapshot({
-            exams: examRecords.length,
-            pendingSubmissions: submissionEntries.filter((entry) => !entry.settlement).length,
-            completedSubmissions: submissionEntries.filter((entry) => entry.settlement).length,
-            interfaces: publishedInterfaces.length,
-            interfaceDrafts: interfaceDrafts.length,
-            templates: templateItems.length,
-            schemas: schemaIds.length,
-            recent: [...recentExams, ...recentSubmissions, ...recentTemplates].slice(0, 4)
-          })
-        }
-      )
-      .catch(() => {
-        if (active) setUnavailable(true)
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
+            setSnapshot({
+              exams: examRecords.length,
+              pendingSubmissions: submissionEntries.filter((entry) => !entry.settlement).length,
+              completedSubmissions: submissionEntries.filter((entry) => entry.settlement).length,
+              interfaces: publishedInterfaces.length,
+              interfaceDrafts: interfaceDrafts.length,
+              templates: templateItems.length,
+              schemas: schemaIds.length,
+              recent: [...recentExams, ...recentSubmissions, ...recentTemplates].slice(0, 4)
+            })
+          }
+        )
+        .catch(() => {
+          if (active && currentRequest === requestId) setUnavailable(true)
+        })
+        .finally(() => {
+          if (active && currentRequest === requestId) setLoading(false)
+        })
+    }
+
+    load()
+    window.addEventListener(INTERFACE_BUILTINS_CHANGED_EVENT, load)
 
     return () => {
       active = false
+      window.removeEventListener(INTERFACE_BUILTINS_CHANGED_EVENT, load)
     }
   }, [exams, interfaces, schemas, submissions, templates])
 
