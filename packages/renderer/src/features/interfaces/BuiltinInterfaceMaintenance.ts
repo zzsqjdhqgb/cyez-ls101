@@ -8,6 +8,8 @@ import type {
 } from '@ls101/interface-editor/builtin'
 import type { BundledInterfaceSource } from '@ls101/interface-editor/builtin'
 
+export const INTERFACE_BUILTINS_CHANGED_EVENT = 'interface-builtins-changed'
+
 export type PendingBuiltinInterfacePlan = BuiltinUpdatePlan | BuiltinRemovalPlan
 
 export interface BuiltinInterfaceMaintenance {
@@ -60,7 +62,7 @@ export class BuiltinInterfaceMaintenanceCoordinator implements BuiltinInterfaceM
       await this.application.apply(plan, choice)
     }
     this.remove(plan)
-    window.dispatchEvent(new Event('interface-builtins-changed'))
+    window.dispatchEvent(new Event(INTERFACE_BUILTINS_CHANGED_EVENT))
   }
 
   dismiss(plan: PendingBuiltinInterfacePlan): void {

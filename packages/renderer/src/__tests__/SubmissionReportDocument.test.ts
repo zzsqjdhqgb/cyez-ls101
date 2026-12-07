@@ -136,6 +136,36 @@ describe('buildSubmissionReportDocument', () => {
       '【基础款｜6 句｜69 词】<br>I&#39;d like to talk about a healthy weekend.'
     )
   })
+
+  it('不把块首的 [Man]: / [Woman]: 单字台词当作 Markdown 链接引用定义吞掉', () => {
+    const html = buildSubmissionReportDocument({
+      markdown: [
+        '### 参考答案',
+        '',
+        '[Woman]: Sure!',
+        '[Man]: Great!',
+        '[woman]: Yes.',
+        '[MAN]: "Hello!"',
+        '',
+        '复述时注意区分 [Woman] 与 [Man] 的动作。',
+        '',
+        '[官网]: https://example.com',
+        '',
+        '详见 [官网]。',
+        ''
+      ].join('\n'),
+      resources: {}
+    })
+
+    expect(html).toContain(
+      '<p>[Woman]: Sure!<br>[Man]: Great!<br>[woman]: Yes.<br>[MAN]: &quot;Hello!&quot;</p>'
+    )
+    expect(html).toContain('<p>复述时注意区分 [Woman] 与 [Man] 的动作。</p>')
+    expect(html).not.toContain('href="Sure!"')
+    expect(html).toContain(
+      '<p>详见 <a href="https://example.com" rel="noreferrer" target="_blank">官网</a>。</p>'
+    )
+  })
 })
 
 function record(overrides: Partial<SubmissionLibraryRecord>): SubmissionLibraryRecord {

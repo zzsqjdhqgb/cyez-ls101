@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
 
 import '@testing-library/jest-dom/vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { InterfaceDef } from '@ls101/interface-editor'
+import type {
+  InterfaceApplication,
+  InterfaceDef,
+  PublishedInterfaceSummary
+} from '@ls101/interface-editor'
 import type {
   BuiltinInterfaceApplication,
   BuiltinRemovalPlan,
@@ -11,11 +16,22 @@ import type {
   BuiltinUpdatePlan,
   BundledInterfaceSource
 } from '@ls101/interface-editor/builtin'
+import type { ExamLibraryRepository } from '@ls101/exam-library'
+import type { SchemaRepository } from '@ls101/schema-editor'
+import type { SubmissionLibraryRepository } from '@ls101/submission-library'
+import type { TemplateApplication } from '@ls101/template-editor'
+import { ExamLibraryProvider } from '../features/exams/ExamLibraryProvider'
 import { BuiltinInterfaceMaintenanceDialog } from '../features/interfaces/BuiltinInterfaceMaintenanceDialog'
 import {
   BuiltinInterfaceMaintenanceCoordinator,
+  INTERFACE_BUILTINS_CHANGED_EVENT,
   type BuiltinInterfaceMaintenance
 } from '../features/interfaces/BuiltinInterfaceMaintenance'
+import { InterfaceApplicationProvider } from '../features/interfaces/InterfaceApplicationProvider'
+import { SchemaApplicationProvider } from '../features/schemas/SchemaApplicationProvider'
+import { SubmissionLibraryProvider } from '../features/submissions/SubmissionLibraryProvider'
+import { TemplateApplicationProvider } from '../features/templates/TemplateApplicationProvider'
+import { WorkbenchPage } from '../pages/WorkbenchPage'
 
 afterEach(() => {
   cleanup()
@@ -175,7 +191,11 @@ describe('BuiltinInterfaceMaintenanceDialog', () => {
     render(<BuiltinInterfaceMaintenanceDialog maintenance={maintenance} />)
 
     expect(screen.getByRole('heading', { name: '内置题型无法自动更新' })).toBeInTheDocument()
-    expect(screen.getByText('新版本更改了变量名称或类型，当前版本将继续保留。')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        '新版本更改了变量名称或类型，无法迁移现有题组。可以把旧版本保留为用户题型并启用新版，或暂不更新（依赖新版的内置模板将暂不可用）。'
+      )
+    ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '迁移并更新' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '保留旧版并启用新版' }))
     await waitFor(() => expect(resolve).toHaveBeenCalledWith(invalidPlan, 'backup-old'))
@@ -196,6 +216,62 @@ describe('BuiltinInterfaceMaintenanceDialog', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('内置题型处理失败')
     fireEvent.click(screen.getByRole('button', { name: '保留旧版' }))
     await waitFor(() => expect(resolve).toHaveBeenCalledTimes(2))
+  })
+})
+
+describe('WorkbenchPage builtin refresh', () => {
+  it('reloads published Interface counts when builtin maintenance finishes', async () => {
+    const summary = (id: string): PublishedInterfaceSummary => ({
+      interfaceId: `sha256:${id.repeat(64)}`,
+      name: `题型 ${id}`,
+      description: '',
+      source: { type: 'published' },
+      instanceCount: 0
+    })
+    const listPublished = vi
+      .fn()
+      .mockResolvedValueOnce([summary('1')])
+      .mockResolvedValueOnce([summary('1'), summary('2')])
+    const interfaces = {
+      browser: {
+        listPublished,
+        listDrafts: vi.fn().mockResolvedValue([])
+      }
+    } as unknown as InterfaceApplication
+    const exams = { listRecords: vi.fn().mockResolvedValue([]) } as unknown as ExamLibraryRepository
+    const submissions = {
+      listEntries: vi.fn().mockResolvedValue([])
+    } as unknown as SubmissionLibraryRepository
+    const templates = {
+      browser: { listTemplates: vi.fn().mockResolvedValue([]) }
+    } as unknown as TemplateApplication
+    const schemas = { listSchemaIds: vi.fn().mockResolvedValue([]) } as unknown as SchemaRepository
+
+    render(
+      <InterfaceApplicationProvider application={interfaces}>
+        <SchemaApplicationProvider repository={schemas}>
+          <ExamLibraryProvider repository={exams}>
+            <SubmissionLibraryProvider repository={submissions}>
+              <TemplateApplicationProvider application={templates}>
+                <MemoryRouter>
+                  <WorkbenchPage />
+                </MemoryRouter>
+              </TemplateApplicationProvider>
+            </SubmissionLibraryProvider>
+          </ExamLibraryProvider>
+        </SchemaApplicationProvider>
+      </InterfaceApplicationProvider>
+    )
+
+    const statusBand = screen.getByRole('region', { name: '当前状态' })
+    const interfaceCard = within(statusBand).getByText('题型').parentElement
+    expect(interfaceCard).not.toBeNull()
+    await waitFor(() => expect(within(interfaceCard as HTMLElement).getByText('1')).toBeVisible())
+
+    window.dispatchEvent(new Event(INTERFACE_BUILTINS_CHANGED_EVENT))
+
+    await waitFor(() => expect(within(interfaceCard as HTMLElement).getByText('2')).toBeVisible())
+    expect(listPublished).toHaveBeenCalledTimes(2)
   })
 })
 

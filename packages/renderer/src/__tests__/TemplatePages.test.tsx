@@ -10,6 +10,7 @@ import type {
 } from '@ls101/template-editor'
 import type { JSX } from 'react'
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
+import { INTERFACE_BUILTINS_CHANGED_EVENT } from '../features/interfaces/BuiltinInterfaceMaintenance'
 import { TemplateApplicationProvider } from '../features/templates/TemplateApplicationProvider'
 import { TemplateBrowserPage } from '../features/templates/TemplateBrowserPage'
 import {
@@ -741,6 +742,55 @@ describe('Template pages', () => {
     expect(row).not.toBeNull()
     expect(within(row as HTMLElement).getByRole('button', { name: '生成试卷' })).toBeDisabled()
     expect(within(row as HTMLElement).getByText(/当前版本暂不可用/)).toBeInTheDocument()
+  })
+
+  it('reloads builtin template availability after builtin Interface maintenance changes', async () => {
+    const app = application()
+    const listBuiltinTemplates = vi
+      .mocked(app.browser.listBuiltinTemplates)
+      .mockResolvedValueOnce([
+        {
+          templateId: BUILTIN_TEMPLATE_ID,
+          version: 4,
+          name: '上海中考口语标准题型',
+          description: '',
+          available: false,
+          errors: [{ path: 'interfaces[0]', code: 'UNKNOWN_INTERFACE', params: {} }]
+        }
+      ])
+      .mockResolvedValueOnce([
+        {
+          templateId: BUILTIN_TEMPLATE_ID,
+          version: 4,
+          name: '上海中考口语标准题型',
+          description: '',
+          available: true,
+          errors: []
+        }
+      ])
+
+    render(
+      <TemplateApplicationProvider application={app}>
+        <MemoryRouter initialEntries={['/templates']}>
+          <Routes>
+            <Route path="/templates" element={<TemplateBrowserPage />} />
+          </Routes>
+        </MemoryRouter>
+      </TemplateApplicationProvider>
+    )
+
+    const row = (await screen.findByText('上海中考口语标准题型')).closest('article')
+    expect(row).not.toBeNull()
+    expect(within(row as HTMLElement).getByRole('button', { name: '生成试卷' })).toBeDisabled()
+
+    act(() => {
+      window.dispatchEvent(new Event(INTERFACE_BUILTINS_CHANGED_EVENT))
+    })
+
+    await waitFor(() =>
+      expect(within(row as HTMLElement).getByRole('button', { name: '生成试卷' })).toBeEnabled()
+    )
+    expect(listBuiltinTemplates).toHaveBeenCalledTimes(2)
   })
 
   it('deletes a template from the browser after confirmation', async () => {
